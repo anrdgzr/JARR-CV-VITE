@@ -1,7 +1,8 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { Html, useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { THEME } from '../theme';
 
 const glassMaterial = new THREE.MeshStandardMaterial({
   color: '#87CEEB',
@@ -27,59 +28,100 @@ const roofMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.9,
 });
 
-const Skyscraper = ({ title, setActiveSection, ...props }) => {
+const Skyscraper = ({ position, title, setActiveSection }) => {
   const groupRef = useRef();
   const { nodes } = useGLTF('/skyscraper.glb');
 
   const [hovered, setHover] = useState(false);
   const [showLabel, setShowLabel] = useState(false);
 
-  useFrame(({ camera }) => {
+  const vDir = useMemo(() => new THREE.Vector3(), []);
+  const vPos = useMemo(() => new THREE.Vector3(), []);
+
+  const INTERACT_DISTANCE = 15; 
+  const FOV_STRICTNESS = 0.9;
+
+  useFrame((state, delta) => {
+    let isNear = false;
+    let isLooking = false;
+
     if (groupRef.current) {
-      const distance = camera.position.distanceTo(groupRef.current.position);
-      setShowLabel(distance < 8); 
+      const distance = state.camera.position.distanceTo(groupRef.current.position);
+      isNear = distance < INTERACT_DISTANCE;
+
+      state.camera.getWorldDirection(vDir);
+      groupRef.current.getWorldPosition(vPos);
+      
+      vPos.sub(state.camera.position).normalize();
+      const dotProduct = vDir.dot(vPos);
+
+      isLooking = dotProduct > FOV_STRICTNESS;
+
+      setShowLabel(isNear && isLooking); 
     }
+
+    const target = (hovered && isNear && isLooking) ? 0.15 : 0.1;
+    if (groupRef.current) {
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, target, 8 * delta);
+    }
+
   });
 
   return (
     <group 
       ref={groupRef}
-      {...props} 
-      dispose={null}
+      position={position}
       onPointerOver={(e) => {
         e.stopPropagation();
+        const distance = e.camera.position.distanceTo(groupRef.current.position);
+        if (distance > INTERACT_DISTANCE) return;
         setHover(true);
       }}
       onPointerOut={() => setHover(false)}
-      onClick={(e) => {
-        e.stopPropagation();        
-        document.exitPointerLock(); 
+        onPointerDown={(e) => {
+        e.stopPropagation();
         
+        const distance = e.camera.position.distanceTo(groupRef.current.position);
+        if (distance > INTERACT_DISTANCE) return; 
+
+        e.camera.getWorldDirection(vDir);
+        groupRef.current.getWorldPosition(vPos);
+        vPos.sub(e.camera.position).normalize();
+        
+        if (vDir.dot(vPos) < FOV_STRICTNESS) return;
+
+        document.exitPointerLock(); 
         setActiveSection(title); 
-        console.log(`Trigger Zoom & show 2D UI for: ${title}`);
       }}
     >
-      <group scale={hovered ? 0.0105 : 0.01}>
-        
-        {showLabel && (
-          <Html position={[0, 900, 0]} center zIndexRange={[100, 0]}>
-            <div style={{ 
-              background: 'rgba(255, 255, 255, 0.95)', 
-              color: '#111',
-              padding: '10px 20px', 
-              borderRadius: '8px', 
-              fontWeight: 'bold',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-              whiteSpace: 'nowrap',
-              border: '2px solid #4A90E2',
-              cursor: 'pointer',
-              fontFamily: 'sans-serif'
-            }}>
-              {title}
-            </div>
-          </Html>
-        )}
+      {showLabel && (
+        <Html position={[0, 10, 0]} center zIndexRange={[100, 0]}>
+          <div style={{ 
+            background: showLabel ? THEME.secondaryGold : THEME.surfaceDark, 
+            color: showLabel ? THEME.textDark : THEME.primaryTeal,
+            border: `1px solid ${showLabel ? THEME.secondaryGold : THEME.primaryTeal}`,
+            boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`,              padding: '10px 20px', 
+            padding: '10px 20px',
+            borderRadius: '8px', 
+            fontWeight: 'bold',
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            fontFamily: 'sans-serif',
+            textTransform: "uppercase",
+            letterSpacing: '1px',
+            transition: 'all 0.2s ease-in-out'
+          }}>
+            {title}
+          </div>
+        </Html>
+      )}
 
+      <mesh position={[0, 5, 0]}>
+        <boxGeometry args={[4, 10.5, 4]} />
+        <meshBasicMaterial transparent opacity={0} color="red" depthWrite={false} />
+      </mesh>  
+
+      <group scale={hovered ? 0.011 : 0.01}>
         <group position={[1.242, 432.25, -4.717]}>
           <group position={[-1.242, -432.25, 4.717]}>
             <group position={[6.076, 85.044, 0]} rotation={[0, Math.PI / 2, 0]}>

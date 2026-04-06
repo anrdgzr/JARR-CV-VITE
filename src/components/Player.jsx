@@ -5,13 +5,17 @@ import * as THREE from 'three';
 const direction = new THREE.Vector3();
 const frontVector = new THREE.Vector3();
 const sideVector = new THREE.Vector3();
-const speed = 5;
 
-export default function Player() {
+const WALK_SPEED = 5;
+const RUN_SPEED = 10;
+
+export default function Player({ buildings = [] }) {
     const [, getKeys] = useKeyboardControls();
 
     useFrame((state, delta) => {
-        const { forward, backward, left, right } = getKeys();
+        const { forward, backward, left, right, run } = getKeys();
+
+        const currentSpeed = run ? RUN_SPEED : WALK_SPEED;
 
         frontVector.set(0, 0, Number(backward) - Number(forward));
         sideVector.set(Number(left) - Number(right), 0, 0);
@@ -19,13 +23,43 @@ export default function Player() {
         direction
             .subVectors(frontVector, sideVector)
             .normalize()
-            .multiplyScalar(speed * delta)
+            .multiplyScalar(currentSpeed * delta)
             .applyEuler(state.camera.rotation);
 
-        state.camera.position.x += direction.x;
-        state.camera.position.z += direction.z;
+        const nextX = state.camera.position.x + direction.x;
+        const nextZ = state.camera.position.z + direction.z;
 
-        state.camera.position.y = 2;
+        let canMoveX = true;
+        let canMoveZ = true;
+        const playerRadius = 1.0;
+
+        for (const b of buildings) {
+            const bX = b.position[0];
+            const bZ = b.position[2];
+            const bRadius = b.radius || 4;
+
+            const distNextX = Math.hypot(nextX - bX, state.camera.position.z - bZ);
+            if (distNextX < (bRadius + playerRadius)) canMoveX = false;
+
+            const distNextZ = Math.hypot(state.camera.position.x - bX, nextZ - bZ);
+            if (distNextZ < (bRadius + playerRadius)) canMoveZ = false;
+        }
+
+        if (canMoveX) state.camera.position.x = nextX;
+        if (canMoveZ) state.camera.position.z = nextZ;
+
+        // state.camera.position.y = 2;
+        
+        const isMoving = (forward || backward || left || right) && (canMoveX || canMoveZ);
+
+        if (isMoving) {
+            const bobSpeed = run ? 15 : 10; 
+            const bobHeight = run ? 0.3 : 0.15;
+            
+            state.camera.position.y = 2 + Math.sin(state.clock.elapsedTime * bobSpeed) * bobHeight;
+        } else {
+            state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 2, 0.1);
+        }
     });
 
   return null;

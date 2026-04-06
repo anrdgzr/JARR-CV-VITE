@@ -1,40 +1,102 @@
 import Player from './Player';
-import Building from './Building';
-import Skyscraper from './Skyscraper';
-import MovingFloor from './MovingFloor';
+
 import { PointerLockControls, Stars } from '@react-three/drei';
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
+
+import MovingFloor from './MovingFloor';
+
+import Skyscraper from './Skyscraper';
+import DatabaseServer from './DatabaseServer';
+import CreditCard from './CreditCard';
+import Earth from './Earth';
+import Crystal from './Crystal';
+import DNA from './Dna';
+import ShootingStars from './ShootingStars';
 
 export default function Scene({ setActiveSection }) {
+  const cvData = useMemo(() => [
+    { 
+      id: 'aboutMe', 
+      type: 'crystal', 
+      position: [0, 4, 0],
+      title: 'About Me', 
+      radius: 4 
+    },
+    { 
+      id: 'database', 
+      type: 'database', 
+      position: [0, 0, -30],
+      title: 'Data Analysis & Databases', 
+      radius: 4
+    },
+    { 
+      id: 'infrastructure', 
+      type: 'infra', 
+      position: [28.5, 3, -9.3],
+      title: 'Infrastructure & Servers', 
+      radius: 4 
+    },
+    { 
+      id: 'ccard', 
+      type: 'ecommerce', 
+      position: [17.6, 5, 24.3],
+      title: 'E-Commerce', 
+      radius: 4
+    },
+    { 
+      id: 'frontend', 
+      type: 'skyscraper', 
+      position: [-17.6, 3, 24.3],
+      title: 'Frontend Architecture', 
+      radius: 2.5 
+    },
+    { 
+      id: 'backend', 
+      type: 'building', 
+      position: [-28.5, 0, -9.3],
+      title: 'Siemens PLC Integration', 
+      color: '#4A90E2',
+      radius: 4 
+    }
+  ], []);
+
   return (
     <>
-        {/* Space lighting */}
-        <ambientLight intensity={0.3} color="#ffffff" />
-        <directionalLight position={[10, 10, 5]} intensity={1.5} castShadow color="#c2e0ff" />
-        
-        {/* Space Environment */}
-        <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
-        
-        <PointerLockControls />
-        <Player />
+      <ambientLight intensity={0.3} color="#ffffff" />
+      <directionalLight position={[10, 10, 5]} intensity={1.5} castShadow color="#c2e0ff" />
+      <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+      
+      <PointerLockControls />
+      
+      <Player buildings={cvData} />
 
-        <Suspense fallback={null}>
-           <MovingFloor />
-        </Suspense>
+      <Suspense fallback={null}>
+        <MovingFloor buildings={cvData} />
+      </Suspense>
 
-        <Skyscraper
-            position={[6, 0, 0]}
-            title="Frontend Architecture" 
-            setActiveSection={setActiveSection}
-        />
-
-        <Building 
-            position={[-6, 2.5, 0]} 
-            title="Siemens PLC Integration (Java/Python)" 
-            color="#4A90E2" 
-            setActiveSection={setActiveSection}
-        />
-        
+      {cvData.map((section) => {
+        if (section.type === 'skyscraper') {
+          return <Skyscraper key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+        }
+        if (section.type === 'building') {
+          return <DNA key={section.id} position={section.position} title={section.title} color={section.color} setActiveSection={setActiveSection} />;
+        }
+        if (section.type === 'database') {
+          return <DatabaseServer key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+        }
+        if (section.type === 'ecommerce') {
+          return <CreditCard key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+        }
+        if (section.type === 'infra') {
+          return <Earth key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+        }
+        if (section.type === 'crystal') {
+          return <Crystal key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+        }
+        return null;
+      })}
+      
+      <ShootingStars />
     </>
   );
 }
