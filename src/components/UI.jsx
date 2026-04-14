@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { CV_CONTENT } from '../CVContent';
+import TerminalUI from './TerminalUI';
 
 const THEME = {
   surfaceDark: 'rgba(26, 38, 57, 0.95)',
@@ -8,26 +9,36 @@ const THEME = {
   textLight: '#E8F1F2',
 };
 
-export default function UI({ activeSection, setActiveSection }) {
+export default function UI({ activeSection, setActiveSection, language }) {
+
+  const [isMobile, setIsMobile] = useState(false);
   
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (activeSection && e.key === 'Enter' ) {
-        setActiveSection(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeSection, setActiveSection]);
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   if (!activeSection) return null;
 
-  const data = CV_CONTENT[activeSection] || {
-    subtitle: "Section Data Not Found",
+  const handleClose = () => {
+    setActiveSection(null);
+    if (!isMobile && activeSection === 'infrastructure') {
+      const canvas = document.querySelector('canvas');
+      if (canvas) canvas.requestPointerLock();
+    }
+  };
+
+  const data = CV_CONTENT[language]?.[activeSection] || {
+    subtitle: language === 'es' ? "Sección no encontrada" : "Section Data Not Found",
     description: "Please check your cvContent.js keys.",
     stack: []
   };
+
+  if (activeSection === 'infrastructure' && !isMobile) {
+    return <TerminalUI data={data} onClose={handleClose} />;
+  }
 
   return (
     <div style={{
@@ -47,7 +58,7 @@ export default function UI({ activeSection, setActiveSection }) {
       }}>
         
         <button 
-          onClick={() => setActiveSection(null)}
+          onClick={handleClose}
           style={{
             position: 'absolute', top: '20px', right: '25px', background: 'transparent',
             border: 'none', fontSize: '1.8rem', cursor: 'pointer', color: THEME.primaryTeal, 
@@ -56,14 +67,14 @@ export default function UI({ activeSection, setActiveSection }) {
           onMouseOver={(e) => e.target.style.transform = 'scale(1.2)'}
           onMouseOut={(e) => e.target.style.transform = 'scale(1)'}
         >
-          ✕
+          X
         </button>
 
         <h1 style={{ 
           marginTop: 0, color: THEME.secondaryGold, fontSize: '2.2rem',
           textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '8px' 
         }}>
-          {activeSection}
+          {data.title}
         </h1>
         
         <h3 style={{ 
@@ -74,12 +85,35 @@ export default function UI({ activeSection, setActiveSection }) {
           {data.subtitle}
         </h3>
         
-        <div style={{ 
-          lineHeight: '1.8', fontSize: '1.1rem', marginBottom: '30px', 
-          marginTop: '20px', color: '#c0c8d0' 
-        }}>
-          <p>{data.description}</p>
+        <div style={{ lineHeight: '1.7', fontSize: '1.05rem', marginBottom: '25px', marginTop: '20px', color: '#c0c8d0' }}>
+          <p style={{ margin: 0 }}>{data.overview}</p>
         </div>
+
+        {data.projects && data.projects.length > 0 && (
+          <div style={{ marginBottom: '30px' }}>
+            <div style={{ fontSize: '0.9rem', color: THEME.secondaryGold, textTransform: 'uppercase', marginBottom: '12px', fontWeight: 'bold', letterSpacing: '1px' }}>
+              {language === 'es' ? 'Proyectos Destacados' : 'Featured Projects'}
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {data.projects.map((proj, idx) => (
+                <div key={idx} style={{ 
+                  background: 'rgba(255,255,255,0.03)', 
+                  padding: '16px', 
+                  borderRadius: '8px', 
+                  borderLeft: `3px solid ${THEME.primaryTeal}` 
+                }}>
+                  <h4 style={{ margin: '0 0 6px 0', color: THEME.textLight, fontSize: '1.1rem' }}>
+                    {proj.name}
+                  </h4>
+                  <p style={{ margin: 0, fontSize: '0.95rem', color: '#a0a8b0', lineHeight: '1.5' }}>
+                    {proj.role}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {data.stack && data.stack.length > 0 && (
           <div style={{ marginBottom: '40px' }}>
@@ -105,8 +139,44 @@ export default function UI({ activeSection, setActiveSection }) {
           </div>
         )}
 
+        {(data.education || data.languages) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', marginBottom: '40px' }}>
+            
+            {data.education && (
+              <div style={{ flex: 1, minWidth: '250px' }}>
+                <div style={{ fontSize: '0.9rem', color: THEME.secondaryGold, textTransform: 'uppercase', marginBottom: '12px', fontWeight: 'bold' }}>
+                  {language === 'es' ? 'Educación y Logros' : 'Education & Badges'}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {data.education.map((edu, idx) => (
+                    <div key={idx} style={{ color: THEME.textLight, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ color: THEME.primaryTeal }}></span> {edu}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {data.languages && (
+              <div style={{ flex: 1, minWidth: '200px' }}>
+                <div style={{ fontSize: '0.9rem', color: THEME.secondaryGold, textTransform: 'uppercase', marginBottom: '12px', fontWeight: 'bold' }}>
+                  {language === 'es' ? 'Idiomas' : 'Languages'}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {data.languages.map((lang, idx) => (
+                    <div key={idx} style={{ color: THEME.textLight, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ color: THEME.primaryTeal }}></span> {lang}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+          </div>
+        )}
+
         <button 
-          onClick={() => setActiveSection(null)}
+          onClick={handleClose}
           style={{
             padding: '16px 24px', fontSize: '1rem', backgroundColor: 'transparent',
             color: THEME.secondaryGold, border: `2px solid ${THEME.secondaryGold}`, 
@@ -124,16 +194,6 @@ export default function UI({ activeSection, setActiveSection }) {
         >
           Return to Hub
         </button>
-      </div>
-
-      <div style={{ 
-        marginTop: '25px', color: 'rgba(232, 241, 242, 0.5)', 
-        fontSize: '0.9rem', letterSpacing: '1px' 
-      }}>
-        Press <kbd style={{ 
-          background: 'rgba(255,255,255,0.1)', padding: '4px 8px', 
-          borderRadius: '4px', border: '1px solid rgba(255,255,255,0.2)' 
-        }}>ENTER</kbd> to close
       </div>
 
       <style>{`

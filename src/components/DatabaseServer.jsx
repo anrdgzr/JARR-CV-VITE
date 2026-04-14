@@ -4,7 +4,7 @@ import { useGLTF, Sparkles, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { THEME } from '../theme';
 
-export default function DatabaseServer({ position, title, setActiveSection }) {
+export default function DatabaseServer({ key, position, title, setActiveSection, idSection }) {
   const { nodes, materials } = useGLTF('/database.glb');
   
   const groupRef = useRef();
@@ -77,7 +77,7 @@ export default function DatabaseServer({ position, title, setActiveSection }) {
         if (vDir.dot(vPos) <FOV_STRICTNESS) return;
 
         document.exitPointerLock(); 
-        setActiveSection(title); 
+        setActiveSection(idSection); 
       }}
     >
       <mesh position={[0, 1.5, 0]}>

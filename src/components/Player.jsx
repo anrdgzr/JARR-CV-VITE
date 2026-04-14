@@ -9,11 +9,22 @@ const sideVector = new THREE.Vector3();
 const WALK_SPEED = 5;
 const RUN_SPEED = 10;
 
-export default function Player({ buildings = [] }) {
+export default function Player({ buildings = [], activeSection }) {
     const [, getKeys] = useKeyboardControls();
 
     useFrame((state, delta) => {
-        const { forward, backward, left, right, run } = getKeys();
+        if (activeSection) return;
+        // const { forward, backward, left, right, run } = getKeys();
+
+        const keys = getKeys();
+        
+        const mc = window.mobileControls || { forward: false, backward: false, left: false, right: false, run: false };
+
+        const forward = keys.forward || mc.forward;
+        const backward = keys.backward || mc.backward;
+        const left = keys.left || mc.left;
+        const right = keys.right || mc.right;
+        const run = keys.run || mc.run;
 
         const currentSpeed = run ? RUN_SPEED : WALK_SPEED;
 

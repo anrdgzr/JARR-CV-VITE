@@ -5,13 +5,21 @@ import * as THREE from 'three';
 import { THEME } from '../theme';
 
 const createGlobeMaterials = () => {
-  const oceanMat = new THREE.MeshPhysicalMaterial({
-    color: THEME?.surfaceDark || '#0bcf69',
-    transparent: true,
-    opacity: 0.85,
-    roughness: 0.1,
-    metalness: 0.5,
-    transmission: 0.5,
+  // const oceanMat = new THREE.MeshPhysicalMaterial({
+  //   color: THEME?.surfaceDark || '#0bcf69',
+  //   transparent: true,
+  //   opacity: 0.85,
+  //   roughness: 0.1,
+  //   metalness: 0.5,
+  //   transmission: 0.5,
+  // });
+
+  const oceanMat = new THREE.MeshStandardMaterial({
+    color: THEME?.surfaceDark || '#1a2639', 
+    transparent: true, 
+    opacity: 0.85, 
+    roughness: 0.1, 
+    metalness: 0.8,
   });
 
   const landMat = new THREE.MeshStandardMaterial({
@@ -26,7 +34,7 @@ const createGlobeMaterials = () => {
 
 const { oceanMat, landMat } = createGlobeMaterials();
 
-export default function Earth({ position, title, setActiveSection }) {
+export default function Earth({ key, position, title, setActiveSection, idSection }) {
   const { nodes } = useGLTF('/earth.glb')
   
   const groupRef = useRef();
@@ -83,18 +91,19 @@ export default function Earth({ position, title, setActiveSection }) {
       onPointerOut={() => setHover(false)}
       onPointerDown={(e) => {
         e.stopPropagation();
-        
         const distance = e.camera.position.distanceTo(groupRef.current.position);
         if (distance > INTERACT_DISTANCE) return;
 
-        e.camera.getWorldDirection(vDir);
-        groupRef.current.getWorldPosition(vPos);
-        vPos.sub(e.camera.position).normalize();
-        
-        if (vDir.dot(vPos) < FOV_STRICTNESS) return;
+        if (e.pointerType !== 'touch') {
+          e.camera.getWorldDirection(vDir);
+          groupRef.current.getWorldPosition(vPos);
+          vPos.sub(e.camera.position).normalize();
+          if (vDir.dot(vPos) < FOV_STRICTNESS) return;
+        }
 
-        document.exitPointerLock();
-        setActiveSection(title);
+        if (e.pointerType === 'mouse') document.exitPointerLock();
+
+        setActiveSection(idSection);
       }}
     >
       <mesh>

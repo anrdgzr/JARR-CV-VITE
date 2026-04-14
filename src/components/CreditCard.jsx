@@ -29,7 +29,7 @@ const createCardMaterials = () => {
 
 const { baseCardMat, neonTextMat, goldChipMat } = createCardMaterials();
 
-const CreditCard = ({ position, title, setActiveSection, ...props }) => {
+const CreditCard = ({ key, position, title, setActiveSection, idSection }) => {
   const groupRef = useRef();
   const rotationGroupRef = useRef();
 
@@ -62,11 +62,10 @@ const CreditCard = ({ position, title, setActiveSection, ...props }) => {
       onPointerDown={(e) => {
         e.stopPropagation();
         const distance = e.camera.position.distanceTo(groupRef.current.position);
-        console.log("HI")
         if (distance > 15) return;
         document.exitPointerLock();
-        setActiveSection(title);
-      } }
+        setActiveSection(idSection);
+      }}
     >
 
       <mesh>

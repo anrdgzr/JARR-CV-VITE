@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { THEME } from '../theme';
 
-export default function DNA({ position, title, setActiveSection, ...props }) {
+export default function DNA({ key, position, title, setActiveSection, idSection }) {
   const { nodes } = useGLTF('/dna.glb')
   
   const groupRef = useRef();
@@ -49,7 +49,6 @@ export default function DNA({ position, title, setActiveSection, ...props }) {
     <group 
       ref={groupRef} 
       position={position} 
-      {...props} 
       dispose={null}
       scale={hovered ? 1.1 : 1}
       onPointerOver={(e) => { e.stopPropagation(); setHover(true); }}
@@ -59,7 +58,7 @@ export default function DNA({ position, title, setActiveSection, ...props }) {
         const distance = e.camera.position.distanceTo(groupRef.current.position);
         if (distance > 15) return; 
         document.exitPointerLock();
-        setActiveSection(title);
+        setActiveSection(idSection);
       }}
     >
       <mesh>

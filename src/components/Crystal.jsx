@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { THEME } from '../theme';
 
-export default function Crystal({ position, title, setActiveSection, ...props }) {
+export default function Crystal({ key, position, title, setActiveSection, idSection }) {
   const { nodes } = useGLTF('/crystal.glb')
   
   const groupRef = useRef();
@@ -56,7 +56,6 @@ export default function Crystal({ position, title, setActiveSection, ...props })
     <group 
       ref={groupRef} 
       position={position} 
-      {...props} 
       dispose={null}
       scale={hovered ? 0.1 : 0.09 }
       onPointerOver={(e) => { e.stopPropagation(); setHover(true); }}
@@ -66,7 +65,7 @@ export default function Crystal({ position, title, setActiveSection, ...props })
         const distance = e.camera.position.distanceTo(groupRef.current.position);
         if (distance > 15) return;
         document.exitPointerLock();
-        setActiveSection(title);
+        setActiveSection(idSection);
       }}
     >
       

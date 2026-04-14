@@ -28,7 +28,7 @@ const roofMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.9,
 });
 
-const Skyscraper = ({ position, title, setActiveSection }) => {
+const Skyscraper = ({ key, position, title, setActiveSection, idSection }) => {
   const groupRef = useRef();
   const { nodes } = useGLTF('/skyscraper.glb');
 
@@ -72,10 +72,10 @@ const Skyscraper = ({ position, title, setActiveSection }) => {
       ref={groupRef}
       position={position}
       onPointerOver={(e) => {
-        e.stopPropagation();
+        e.stopPropagation(); 
         const distance = e.camera.position.distanceTo(groupRef.current.position);
         if (distance > INTERACT_DISTANCE) return;
-        setHover(true);
+        setHover(true); 
       }}
       onPointerOut={() => setHover(false)}
         onPointerDown={(e) => {
@@ -91,7 +91,7 @@ const Skyscraper = ({ position, title, setActiveSection }) => {
         if (vDir.dot(vPos) < FOV_STRICTNESS) return;
 
         document.exitPointerLock(); 
-        setActiveSection(title); 
+        setActiveSection(idSection); 
       }}
     >
       {showLabel && (
@@ -100,7 +100,7 @@ const Skyscraper = ({ position, title, setActiveSection }) => {
             background: showLabel ? THEME.secondaryGold : THEME.surfaceDark, 
             color: showLabel ? THEME.textDark : THEME.primaryTeal,
             border: `1px solid ${showLabel ? THEME.secondaryGold : THEME.primaryTeal}`,
-            boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`,              padding: '10px 20px', 
+            boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`,
             padding: '10px 20px',
             borderRadius: '8px', 
             fontWeight: 'bold',

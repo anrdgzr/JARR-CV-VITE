@@ -3,10 +3,12 @@ import { EffectComposer, Bloom } from '@react-three/postprocessing'
 
 import { useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { KeyboardControls, Loader } from '@react-three/drei';
+import { KeyboardControls, Loader, PointerLockControls } from '@react-three/drei';
 import Scene from './components/Scene';
 import UI from './components/UI';
 import ControlsUI from './components/ControlsUI';
+import WelcomeScreen from './components/WelcomeScreen';
+import IntroCinematic from './components/IntroCinematic';
 
 const keyboardMap = [
   { name: 'forward', keys: ['ArrowUp', 'KeyW'] },
@@ -16,36 +18,53 @@ const keyboardMap = [
   { name: 'run', keys: ['Shift'] }, 
 ];
 
-export default function App() {
-  const [activeSection, setActiveSection] = useState(null);
-  const audioRef = useRef();
+window.mobileControls = { forward: false, backward: false, left: false, right: false, run: false };
 
-  const handleStartAudio = () => {
-    if (audioRef.current && audioRef.current.paused) {
-      audioRef.current.play();
-      audioRef.current.volume = 0.3;
+export default function App() {
+  const [gameState, setGameState] = useState('welcome');
+  const [activeSection, setActiveSection] = useState(null);
+  const [language, setLanguage] = useState('en');
+
+  const ambientAudio = useRef(new Audio('/ambient-space.mp3'));
+
+  const startIntro = () => {
+    setGameState('intro');
+  };
+
+  const startGameplay = () => {
+    setGameState('playing');
+    ambientAudio.current.loop = true;
+    ambientAudio.current.volume = 0.3;
+    
+    const playPromise = ambientAudio.current.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
     }
   };
 
   return (
-    <div 
-      style={{ width: '100vw', height: '100vh', position: 'relative' }}
-      onPointerDown={handleStartAudio}
-    >
+    <KeyboardControls map={ !activeSection ? keyboardMap : [] }>
+      <div style={{ width: '100vw', height: '100vh', position: 'relative' }}>
+        
+        {gameState === 'welcome' && <WelcomeScreen onEnter={startIntro} />}
 
-      <UI activeSection={activeSection} setActiveSection={setActiveSection} />
-      <audio ref={audioRef} src="/ambient-space.mp3" loop />
-      <KeyboardControls map={keyboardMap}>
-        <ControlsUI />
+        {gameState === 'playing' && (
+          <>
+            <ControlsUI language={language} setLanguage={setLanguage} />
+            <UI activeSection={activeSection} setActiveSection={setActiveSection} language={language} />
+          </>
+        )}
 
-        <Canvas camera={{ position: [0, 2, 50], fov: 60 }}>
-          <Scene setActiveSection={setActiveSection} />
-          {/* <EffectComposer>
-            <Bloom luminanceThreshold={1} mipmapBlur intensity={1.5} />
-          </EffectComposer> */}
-          <Loader />
-        </Canvas>
-      </KeyboardControls>
-    </div>
+        {(gameState === 'intro' || gameState === 'playing') && (
+          <Canvas camera={{ position: [0, 2, 15], fov: 60 }}>
+            {gameState === 'intro' && <IntroCinematic onComplete={startGameplay} />}
+            <Scene language={language} setActiveSection={setActiveSection} />
+            <Loader />
+            {gameState === 'playing'  && <PointerLockControls makeDefault />}
+          </Canvas>
+        )}
+        
+      </div>
+    </KeyboardControls>
   );
 }

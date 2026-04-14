@@ -1,7 +1,7 @@
 import Player from './Player';
 
-import { PointerLockControls, Stars } from '@react-three/drei';
-import { Suspense, useMemo } from 'react';
+import { Stars } from '@react-three/drei';
+import { Suspense, useMemo, useState } from 'react';
 
 import MovingFloor from './MovingFloor';
 
@@ -12,8 +12,11 @@ import Earth from './Earth';
 import Crystal from './Crystal';
 import DNA from './Dna';
 import ShootingStars from './ShootingStars';
+import MobileLookControls from './MobileLookControls';
+import UI from './UI';
+import EasterEgg from './EasterEgg';
 
-export default function Scene({ setActiveSection }) {
+export default function Scene({ setActiveSection, activeSection, language }) {
   const cvData = useMemo(() => [
     { 
       id: 'aboutMe', 
@@ -60,15 +63,29 @@ export default function Scene({ setActiveSection }) {
     }
   ], []);
 
+  const [eggFound, setEggFound] = useState(false);
+
   return (
     <>
+      <color attach="background" args={[eggFound ? '#87CEEB' : '#0a0f19']} />
+      
+      {eggFound && (
+        <>
+          <ambientLight intensity={1.5} color="#ffffff" />
+          <directionalLight position={[10, 30, 10]} intensity={2} color="#fffcf2" />
+        </>
+      )}
+      
+      {/* <EasterEgg onFound={() => setEggFound(true)} /> */}
+      
       <ambientLight intensity={0.3} color="#ffffff" />
       <directionalLight position={[10, 10, 5]} intensity={1.5} castShadow color="#c2e0ff" />
+      
       <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+      <ShootingStars />      
       
-      <PointerLockControls />
-      
-      <Player buildings={cvData} />
+      <Player buildings={cvData} activeSection={activeSection} />
+      <MobileLookControls activeSection={activeSection} />
 
       <Suspense fallback={null}>
         <MovingFloor buildings={cvData} />
@@ -76,27 +93,27 @@ export default function Scene({ setActiveSection }) {
 
       {cvData.map((section) => {
         if (section.type === 'skyscraper') {
-          return <Skyscraper key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+          return <Skyscraper key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} idSection={section.id} />;
         }
         if (section.type === 'building') {
-          return <DNA key={section.id} position={section.position} title={section.title} color={section.color} setActiveSection={setActiveSection} />;
+          return <DNA key={section.id} position={section.position} title={section.title} color={section.color} setActiveSection={setActiveSection} idSection={section.id} />;
         }
         if (section.type === 'database') {
-          return <DatabaseServer key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+          return <DatabaseServer key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} idSection={section.id} />;
         }
         if (section.type === 'ecommerce') {
-          return <CreditCard key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+          return <CreditCard key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} idSection={section.id} />;
         }
         if (section.type === 'infra') {
-          return <Earth key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+          return <Earth key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} idSection={section.id} />;
         }
         if (section.type === 'crystal') {
-          return <Crystal key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} />;
+          return <Crystal key={section.id} position={section.position} title={section.title} setActiveSection={setActiveSection} idSection={section.id} />;
         }
         return null;
       })}
       
-      <ShootingStars />
+      <ShootingStars />      
     </>
   );
 }
