@@ -14,35 +14,12 @@ const KeyBlock = ({ active, label, wide, icon }) => (
         height: '45px',
         backgroundColor: active ? (THEME?.alertOrange || '#FF6B35') : (THEME?.surfaceDark || 'rgba(26, 38, 57, 0.8)'),
         color: active ? '#FFF' : (THEME?.primaryTeal || '#4ECDC4'),
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: '8px',
-        fontWeight: 'bold',
-        fontFamily: 'sans-serif',
+        display: 'flex', justifyContent: 'center', alignItems: 'center',
+        borderRadius: '8px', fontWeight: 'bold', fontFamily: 'sans-serif',
         border: `1px solid ${active ? (THEME?.alertOrange || '#FF6B35') : (THEME?.primaryTeal || '#4ECDC4')}`,
         boxShadow: active ? `0 0 15px ${THEME?.alertOrange || '#FF6B35'}` : 'none',
-        transition: 'all 0.1s ease-in-out',
-        margin: '4px'
+        transition: 'all 0.1s ease-in-out', margin: '4px'
     }}>
-        {icon}
-    </div>
-);
-
-const TouchButton = ({ icon, controlKey }) => (
-    <div 
-        onPointerDown={() => { if(window.mobileControls) window.mobileControls[controlKey] = true }}
-        onPointerUp={() => { if(window.mobileControls) window.mobileControls[controlKey] = false }}
-        onPointerLeave={() => { if(window.mobileControls) window.mobileControls[controlKey] = false }}
-        style={{
-            width: '60px', height: '60px', margin: '5px',
-            backgroundColor: 'rgba(26, 38, 57, 0.6)', color: THEME.primaryTeal,
-            display: 'flex', justifyContent: 'center', alignItems: 'center',
-            borderRadius: '50%',
-            border: `2px solid ${THEME.primaryTeal}`, backdropFilter: 'blur(5px)',
-            userSelect: 'none', touchAction: 'none' 
-        }}
-    >
         {icon}
     </div>
 );
@@ -76,9 +53,9 @@ export default function ControlsUI({ language, setLanguage }) {
                     {language === 'es' ? 'ESP' : 'ENG'}
                 </button>
             </div>
-            <div style={{ position: 'absolute', bottom: '30px', left: '30px', zIndex: 100, pointerEvents: isMobile ? 'auto' : 'none' }}>
-            
-                {!isMobile && (
+
+            {!isMobile && (
+                <div style={{ position: 'absolute', bottom: '30px', left: '30px', zIndex: 100 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                         <div style={{ display: 'flex' }}><KeyBlock active={forward} icon={<KeyboardArrowUpIcon />} /></div>
                         <div style={{ display: 'flex' }}>
@@ -90,23 +67,6 @@ export default function ControlsUI({ language, setLanguage }) {
                             <KeyBlock active={run} icon={<DirectionsRunIcon />} wide={true} />
                         </div>
                     </div>
-                )}
-
-                {isMobile && (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <TouchButton icon={<KeyboardArrowUpIcon fontSize="large"/>} controlKey="forward" />
-                        <div style={{ display: 'flex' }}>
-                            <TouchButton icon={<KeyboardArrowLeftIcon fontSize="large"/>} controlKey="left" />
-                            <TouchButton icon={<KeyboardArrowDownIcon fontSize="large"/>} controlKey="backward" />
-                            <TouchButton icon={<KeyboardArrowRightIcon fontSize="large"/>} controlKey="right" />
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {isMobile && (
-                <div style={{ position: 'absolute', bottom: '30px', right: '30px', zIndex: 100 }}>
-                    <TouchButton icon={<DirectionsRunIcon fontSize="large"/>} controlKey="run" />
                 </div>
             )}
         </>

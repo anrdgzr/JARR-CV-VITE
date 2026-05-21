@@ -38,7 +38,7 @@ const Skyscraper = ({ key, position, title, setActiveSection, idSection }) => {
   const vDir = useMemo(() => new THREE.Vector3(), []);
   const vPos = useMemo(() => new THREE.Vector3(), []);
 
-  const INTERACT_DISTANCE = 15; 
+  const INTERACT_DISTANCE = 15;
   const FOV_STRICTNESS = 0.9;
 
   useFrame((state, delta) => {
@@ -51,13 +51,13 @@ const Skyscraper = ({ key, position, title, setActiveSection, idSection }) => {
 
       state.camera.getWorldDirection(vDir);
       groupRef.current.getWorldPosition(vPos);
-      
+
       vPos.sub(state.camera.position).normalize();
       const dotProduct = vDir.dot(vPos);
 
       isLooking = dotProduct > FOV_STRICTNESS;
 
-      setShowLabel(isNear && isLooking); 
+      setShowLabel(isNear && isLooking);
     }
 
     const target = (hovered && isNear && isLooking) ? 0.15 : 0.1;
@@ -68,45 +68,50 @@ const Skyscraper = ({ key, position, title, setActiveSection, idSection }) => {
   });
 
   return (
-    <group 
+    <group
       ref={groupRef}
       position={position}
       onPointerOver={(e) => {
-        e.stopPropagation(); 
+        e.stopPropagation();
         const distance = e.camera.position.distanceTo(groupRef.current.position);
         if (distance > INTERACT_DISTANCE) return;
-        setHover(true); 
+        setHover(true);
       }}
       onPointerOut={() => setHover(false)}
-        onPointerDown={(e) => {
+      onPointerDown={(e) => {
         e.stopPropagation();
-        
+
+        if (e.pointerType === 'touch') {
+          setActiveSection(idSection);
+          return;
+        }
+
         const distance = e.camera.position.distanceTo(groupRef.current.position);
-        if (distance > INTERACT_DISTANCE) return; 
+        if (distance > INTERACT_DISTANCE) return;
 
         e.camera.getWorldDirection(vDir);
         groupRef.current.getWorldPosition(vPos);
         vPos.sub(e.camera.position).normalize();
-        
+
         if (vDir.dot(vPos) < FOV_STRICTNESS) return;
 
-        document.exitPointerLock(); 
-        setActiveSection(idSection); 
+        document.exitPointerLock();
+        setActiveSection(idSection);
       }}
     >
       {showLabel && (
         <Html position={[0, 10, 0]} center zIndexRange={[100, 0]}>
-          <div style={{ 
-            background: showLabel ? THEME.secondaryGold : THEME.surfaceDark, 
+          <div style={{
+            background: showLabel ? THEME.secondaryGold : THEME.surfaceDark,
             color: showLabel ? THEME.textDark : THEME.primaryTeal,
             border: `1px solid ${showLabel ? THEME.secondaryGold : THEME.primaryTeal}`,
             boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`,
             padding: '10px 20px',
-            borderRadius: '8px', 
+            borderRadius: '8px',
             fontWeight: 'bold',
             whiteSpace: 'nowrap',
             cursor: 'pointer',
-            fontFamily: 'sans-serif',
+            fontFamily: 'inter',
             textTransform: "uppercase",
             letterSpacing: '1px',
             transition: 'all 0.2s ease-in-out'
@@ -119,7 +124,7 @@ const Skyscraper = ({ key, position, title, setActiveSection, idSection }) => {
       <mesh position={[0, 5, 0]}>
         <boxGeometry args={[4, 10.5, 4]} />
         <meshBasicMaterial transparent opacity={0} color="red" depthWrite={false} />
-      </mesh>  
+      </mesh>
 
       <group scale={hovered ? 0.011 : 0.01}>
         <group position={[1.242, 432.25, -4.717]}>
@@ -165,11 +170,11 @@ const Skyscraper = ({ key, position, title, setActiveSection, idSection }) => {
               <mesh geometry={nodes.Rectangle_23.geometry} material={frameMaterial} position={[-53.444, 248.215, 72]} scale={[0.2, 6, 1]} />
             </group>
           </group>
-          
+
           <mesh geometry={nodes.Top_1.geometry} material={roofMaterial} position={[-1.242, 284.75, 4.717]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.95, 1, 0.95]} />
           <mesh geometry={nodes.Top_2.geometry} material={roofMaterial} position={[-1.242, 336.77, 4.717]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.75, 0.75, 0.25]} />
           <mesh geometry={nodes.Antenna.geometry} material={roofMaterial} position={[-1.242, 382.25, 4.717]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.05, 0.05, 1]} />
-          
+
           <mesh geometry={nodes.Main.geometry} material={stoneMaterial} position={[-1.242, -98.991, 4.717]} scale={[1, 5, 1]} />
         </group>
       </group>

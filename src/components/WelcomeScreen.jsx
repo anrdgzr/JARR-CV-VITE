@@ -10,7 +10,7 @@ export default function WelcomeScreen({ onEnter }) {
             display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
             fontFamily: 'sans-serif', color: '#fff'
         }}>
-        
+
             <h1 style={{ fontSize: '3.5rem', color: THEME.secondaryGold, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '4px' }}>
                 Andrés Rodríguez
             </h1>
@@ -19,12 +19,12 @@ export default function WelcomeScreen({ onEnter }) {
             </h2>
 
             <div style={{ display: 'flex', gap: '20px' }}>
-                <a 
-                    href="/JARR_-_Full_Stack_Software_Engineer.pdf" 
-                    download 
+                <a
+                    href="/JARR_-_Full_Stack_Software_Engineer.pdf"
+                    download
                     style={{
                         padding: '16px 32px', fontSize: '1.1rem', backgroundColor: 'transparent',
-                        color: '#fff', border: '1px solid rgba(255,255,255,0.3)', borderRadius: '8px', 
+                        color: '#fff', border: '1px solid rgba(255,255,255,0.3)', borderRadius: '8px',
                         cursor: 'pointer', textDecoration: 'none', fontWeight: 'bold', transition: 'all 0.2s'
                     }}
                     onMouseOver={(e) => e.target.style.background = 'rgba(255,255,255,0.1)'}
@@ -33,11 +33,11 @@ export default function WelcomeScreen({ onEnter }) {
                     Download PDF CV
                 </a>
 
-                <button 
+                <button
                     onClick={onEnter}
                     style={{
                         padding: '16px 32px', fontSize: '1.1rem', backgroundColor: THEME.primaryTeal,
-                        color: '#000', border: 'none', borderRadius: '8px', cursor: 'pointer', 
+                        color: '#000', border: 'none', borderRadius: '8px', cursor: 'pointer',
                         fontWeight: 'bold', boxShadow: `0 0 20px rgba(78, 205, 196, 0.4)`, transition: 'all 0.2s'
                     }}
                     onMouseOver={(e) => e.target.style.transform = 'scale(1.05)'}

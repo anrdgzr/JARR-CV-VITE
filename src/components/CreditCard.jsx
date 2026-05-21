@@ -17,7 +17,7 @@ const createCardMaterials = () => {
     emissiveIntensity: 2.5,
     toneMapped: false,
   });
-  
+
   const goldChipMat = new THREE.MeshStandardMaterial({
     color: THEME.textDark,
     metalness: 1,
@@ -41,7 +41,7 @@ const CreditCard = ({ key, position, title, setActiveSection, idSection }) => {
   useFrame(({ camera, clock }, delta) => {
     if (groupRef.current) {
       const distance = camera.position.distanceTo(groupRef.current.position);
-      setShowLabel(distance < 15); 
+      setShowLabel(distance < 15);
     }
 
     if (rotationGroupRef.current) {
@@ -57,10 +57,16 @@ const CreditCard = ({ key, position, title, setActiveSection, idSection }) => {
       position={position}
       scale={hovered ? 1.1 : 1}
       dispose={null}
-      onPointerOver={(e) => { e.stopPropagation(); setHover(true); } }
+      onPointerOver={(e) => { e.stopPropagation(); setHover(true); }}
       onPointerOut={() => setHover(false)}
       onPointerDown={(e) => {
         e.stopPropagation();
+
+        if (e.pointerType === 'touch') {
+          setActiveSection(idSection);
+          return;
+        }
+
         const distance = e.camera.position.distanceTo(groupRef.current.position);
         if (distance > 15) return;
         document.exitPointerLock();
@@ -76,16 +82,16 @@ const CreditCard = ({ key, position, title, setActiveSection, idSection }) => {
       {showLabel && (
         <Html position={[0, 6, 0]} center zIndexRange={[100, 0]}>
           <div style={{
-            background: showLabel ? THEME.secondaryGold : THEME.surfaceDark, 
+            background: showLabel ? THEME.secondaryGold : THEME.surfaceDark,
             color: showLabel ? THEME.textDark : THEME.primaryTeal,
             border: `1px solid ${showLabel ? THEME.secondaryGold : THEME.primaryTeal}`,
-            boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`,              padding: '10px 20px', 
+            boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`, padding: '10px 20px',
             padding: '10px 20px',
-            borderRadius: '8px', 
+            borderRadius: '8px',
             fontWeight: 'bold',
             whiteSpace: 'nowrap',
             cursor: 'pointer',
-            fontFamily: 'sans-serif',
+            fontFamily: 'inter',
             textTransform: "uppercase",
             letterSpacing: '1px',
             transition: 'all 0.2s ease-in-out'

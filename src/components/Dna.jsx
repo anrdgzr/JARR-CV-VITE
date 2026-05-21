@@ -6,7 +6,7 @@ import { THEME } from '../theme';
 
 export default function DNA({ key, position, title, setActiveSection, idSection }) {
   const { nodes } = useGLTF('/dna.glb')
-  
+
   const groupRef = useRef();
   const helixRef = useRef();
 
@@ -46,27 +46,31 @@ export default function DNA({ key, position, title, setActiveSection, idSection 
   });
 
   return (
-    <group 
-      ref={groupRef} 
-      position={position} 
+    <group
+      ref={groupRef}
+      position={position}
       dispose={null}
       scale={hovered ? 1.1 : 1}
       onPointerOver={(e) => { e.stopPropagation(); setHover(true); }}
       onPointerOut={() => setHover(false)}
       onPointerDown={(e) => {
         e.stopPropagation();
+        if (e.pointerType === 'touch') {
+          setActiveSection(idSection);
+          return;
+        }
         const distance = e.camera.position.distanceTo(groupRef.current.position);
-        if (distance > 15) return; 
+        if (distance > 15) return;
         document.exitPointerLock();
         setActiveSection(idSection);
       }}
     >
       <mesh>
-        <boxGeometry args={[4, 8, 40]} /> 
+        <boxGeometry args={[4, 8, 40]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      <group scale={1.5}> 
+      <group scale={1.5}>
         <Center>
           <group ref={helixRef}>
             <group scale={0.01}>
@@ -78,7 +82,7 @@ export default function DNA({ key, position, title, setActiveSection, idSection 
                   <mesh geometry={nodes.mesh_1_instance_2.geometry} material={materials.rungs} position={[-0.202, 285.865, -0.769]} rotation={[-Math.PI, 0, -Math.PI / 2]} />
                 </mesh>
               </group>
-              
+
               <mesh geometry={nodes.Helix.geometry} material={materials.rails} position={[-8.8, -286.865, 4.769]} rotation={[Math.PI / 9, 0, 0]}>
                 <group position={[-0.202, 285.865, -0.769]} rotation={[-Math.PI, 0, -Math.PI / 2]}>
                   <mesh geometry={nodes.mesh_1_instance_3.geometry} material={materials.rungs} />
@@ -122,12 +126,12 @@ export default function DNA({ key, position, title, setActiveSection, idSection 
       {showLabel && (
         <Html position={[0, 4, 0]} center zIndexRange={[100, 0]}>
           <div style={{
-            background: hovered ? THEME.secondaryGold : THEME.surfaceDark, 
-            color: hovered ? THEME.textDark : THEME.primaryTeal,
-            border: `1px solid ${hovered ? THEME.secondaryGold : THEME.primaryTeal}`,
-            boxShadow: `0 0 15px ${hovered ? 'rgba(224, 170, 62, 0.6)' : 'rgba(78, 205, 196, 0.4)'}`,
+            background: showLabel ? THEME.secondaryGold : THEME.surfaceDark,
+            color: showLabel ? THEME.textDark : THEME.primaryTeal,
+            border: `1px solid ${showLabel ? THEME.secondaryGold : THEME.primaryTeal}`,
+            boxShadow: `0 0 15px ${showLabel ? 'rgba(224, 170, 62, 0.6)' : 'rgba(1, 2, 2, 0.4)'}`,
             padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', whiteSpace: 'nowrap',
-            cursor: 'pointer', fontFamily: 'sans-serif', textTransform: "uppercase", letterSpacing: '1px',
+            cursor: 'pointer', fontFamily: 'inter', textTransform: "uppercase", letterSpacing: '1px',
             transition: 'all 0.2s ease-in-out'
           }}>
             {title}
